@@ -62,8 +62,17 @@ class SPAG4D:
             from .dap_model import MockDAPModel
             model = MockDAPModel.load(device=self.device)
         elif name == "da360":
-            from .da360_model import DA360Model
-            model = DA360Model.load(device=self.device)
+            try:
+                from .da360_model import DA360Model
+                model = DA360Model.load(device=self.device)
+            except Exception as exc:
+                print(
+                    f"[SPAG4D] DA360 unavailable ({exc}); falling back to DAP.",
+                    flush=True,
+                )
+                from .dap_model import DAPModel
+                model = DAPModel.load(device=self.device)
+                self._depth_models["dap"] = model
         else:
             from .dap_model import DAPModel
             model = DAPModel.load(device=self.device)
